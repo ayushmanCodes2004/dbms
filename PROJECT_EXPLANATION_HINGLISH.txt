@@ -1,0 +1,1854 @@
+================================================================================
+    ALPHA-01 DB CLUSTER - COMPLETE PROJECT EXPLANATION (HINGLISH)
+================================================================================
+
+📚 TABLE OF CONTENTS
+--------------------
+1. Project Kya Hai
+2. Ye Project Kya Karta Hai
+3. Architecture Aur Design
+4. Technology Stack
+5. Prerequisites Aur Installation
+6. Project Kaise Run Karein
+7. Features Ki Detailed Explanation
+8. API Reference
+9. Testing Aur Experiments
+10. Project Structure
+11. Internal Working
+12. Troubleshooting
+
+================================================================================
+🎯 SECTION 1: PROJECT KYA HAI
+================================================================================
+
+Alpha-01 DB Cluster ek distributed key-value database system hai jo pure Java 
+mein bana hai. Ye project distributed systems ke important concepts demonstrate 
+karta hai jaise:
+
+- Database Clustering (multiple nodes)
+- Load Balancing (requests ko distribute karna)
+- Primary-Replica Replication (data ko copy karna)
+- Automatic Failover (agar primary fail ho jaye)
+- Real-time Monitoring (live dashboard)
+
+SIMPLE WORDS MEIN:
+------------------
+Socho tumhare paas ek dictionary hai jisme key-value pairs store hote hain.
+Lekin ek database ki jagah, ye project 3 databases banata hai jo saath mein
+kaam karte hain:
+
+1. Ek PRIMARY database - Sabhi write operations handle karta hai
+2. Do REPLICA databases - Primary ki copies, read operations handle karte hain
+
+REAL-LIFE EXAMPLE:
+------------------
+Library system ki tarah socho:
+- PRIMARY = Main library jahan naye books add hote hain
+- REPLICAS = Branch libraries jo main library se books ki copies lete hain
+- LOAD BALANCER = Librarian jo readers ko sabse kam busy branch mein bhejta hai
+- FAILOVER = Agar main library band ho jaye, toh ek branch main ban jati hai
+
+
+================================================================================
+💡 SECTION 2: YE PROJECT KYA KARTA HAI
+================================================================================
+
+TUM KYA KAR SAKTE HO:
+---------------------
+✅ Data WRITE kar sakte ho (key-value pairs)
+✅ Data READ kar sakte ho (kisi bhi available node se)
+✅ Saara stored data ek table mein dekh sakte ho
+✅ Nodes ko KILL kar sakte ho (failure simulate karne ke liye)
+✅ Nodes ko REVIVE kar sakte ho (wapas alive karne ke liye)
+✅ Sab kuch REAL-TIME mein monitor kar sakte ho dashboard pe
+
+EXAMPLE SCENARIO:
+-----------------
+1. Tum ek key-value pair likhte ho: key="user:123", value="John Doe"
+2. Ye data PRIMARY database mein save hota hai
+3. Automatically REPLICA databases mein bhi copy ho jata hai
+4. Ab tum kisi bhi node se ye data read kar sakte ho
+5. Agar PRIMARY fail ho jaye, toh REPLICA automatically PRIMARY ban jata hai
+6. Tumhara data safe rehta hai aur system chalta rehta hai!
+
+KYA SPECIAL HAI:
+----------------
+- Agar ek database crash ho jaye, baaki databases kaam karte rahenge
+- Data automatically backup rehta hai (replication ki wajah se)
+- Load balancing se fast performance milti hai
+- Sab kuch live dashboard pe dikh raha hota hai
+
+================================================================================
+🏗️ SECTION 3: ARCHITECTURE AUR DESIGN
+================================================================================
+
+SYSTEM DIAGRAM:
+---------------
+                    ┌─────────────────┐
+                    │  Load Balancer  │
+                    │  (Java HTTP)    │
+                    └────────┬────────┘
+                             │
+              ┌──────────────┼──────────────┐
+              ▼              ▼              ▼
+        ┌──────────┐  ┌──────────┐  ┌──────────┐
+        │ n01-p    │  │ n02-r    │  │ n03-r    │
+        │ PRIMARY  │  │ REPLICA  │  │ REPLICA  │
+        │ H2 DB    │  │ H2 DB    │  │ H2 DB    │
+        │ Port:9101│  │ Port:9102│  │ Port:9103│
+        └──────────┘  └──────────┘  └──────────┘
+             │              ▲              ▲
+             └──────────────┴──────────────┘
+                    Replication Flow
+
+MAIN COMPONENTS:
+----------------
+
+1. HTTP SERVER (Port 8080)
+   - Web dashboard serve karta hai
+   - API requests handle karta hai
+   - Java ka built-in HttpServer use karta hai
+
+2. DATABASE MANAGER
+   - 3 H2 databases manage karta hai
+   - Replication logic handle karta hai
+   - Node health monitor karta hai
+   - Automatic failover perform karta hai
+
+3. LOAD BALANCER
+   - Round-Robin algorithm use karta hai
+   - READ requests ko sabhi alive nodes mein distribute karta hai
+   - WRITE requests sirf PRIMARY ko bhejta hai
+
+4. H2 DATABASES (3 instances)
+   - n01-p: PRIMARY (TCP Port: 9101, Console: 8081)
+   - n02-r: REPLICA (TCP Port: 9102, Console: 8082)
+   - n03-r: REPLICA (TCP Port: 9103, Console: 8083)
+
+KAISE KAAM KARTA HAI:
+---------------------
+- WRITE operations → Hamesha PRIMARY pe jaate hain
+- READ operations → Kisi bhi alive node se ho sakte hain (Round-Robin)
+- Replication → PRIMARY se automatically replicas mein data copy hota hai
+- Failover → Agar PRIMARY down ho jaye, pehla alive replica PRIMARY ban jata hai
+
+
+================================================================================
+🛠️ SECTION 4: TECHNOLOGY STACK
+================================================================================
+
+BACKEND TECHNOLOGIES:
+---------------------
+✅ Java 17 - Main programming language
+✅ H2 Database 2.2.224 - In-memory SQL database (RAM mein chalta hai)
+✅ Java HttpServer - Built-in HTTP server (koi external server nahi chahiye)
+✅ Gson 2.10.1 - JSON ko Java objects mein convert karne ke liye
+✅ SLF4J + Logback 1.4.11 - Logging ke liye (console mein messages print karne)
+
+FRONTEND TECHNOLOGIES:
+----------------------
+✅ HTML5 - Web page structure
+✅ Tailwind CSS 3.x - Styling (beautiful UI banane ke liye)
+✅ Vanilla JavaScript - Interactivity (buttons, API calls, etc.)
+✅ SVG - Animated topology visualization (moving graphics)
+
+BUILD TOOL:
+-----------
+✅ Maven 3.8+ - Dependencies download karta hai aur project build karta hai
+✅ Maven Shade Plugin 3.5.1 - Ek single JAR file banata hai (sab kuch included)
+
+KYU YE TECHNOLOGIES:
+--------------------
+- Java 17: Fast, reliable, aur industry standard
+- H2 Database: Lightweight, in-memory (super fast), setup easy
+- HttpServer: External server (Tomcat, etc.) ki zarurat nahi
+- Maven: Dependencies automatically download ho jaate hain
+
+================================================================================
+📦 SECTION 5: PREREQUISITES AUR INSTALLATION
+================================================================================
+
+TUMHE KYA CHAHIYE:
+------------------
+
+1. JAVA DEVELOPMENT KIT (JDK) 17 YA USSE UPAR
+   
+   Check karo installed hai ya nahi:
+   ```
+   java -version
+   ```
+   
+   WINDOWS PE INSTALL KAISE KAREIN:
+   - Oracle ya Adoptium website se download karo
+   - Installer run karo
+   - PATH mein add karo: C:\Program Files\Java\jdk-17\bin
+   
+   MAC PE INSTALL KAISE KAREIN:
+   ```
+   brew install openjdk@17
+   ```
+   
+   LINUX (UBUNTU/DEBIAN) PE INSTALL KAISE KAREIN:
+   ```
+   sudo apt update
+   sudo apt install openjdk-17-jdk
+   ```
+
+2. APACHE MAVEN 3.8 YA USSE UPAR
+   
+   Check karo installed hai ya nahi:
+   ```
+   mvn -version
+   ```
+   
+   WINDOWS PE INSTALL KAISE KAREIN:
+   - Maven website se download karo
+   - Extract karo: C:\Program Files\Apache\maven
+   - PATH mein add karo: C:\Program Files\Apache\maven\bin
+   
+   MAC PE INSTALL KAISE KAREIN:
+   ```
+   brew install maven
+   ```
+   
+   LINUX (UBUNTU/DEBIAN) PE INSTALL KAISE KAREIN:
+   ```
+   sudo apt update
+   sudo apt install maven
+   ```
+
+VERIFY KARO INSTALLATION:
+--------------------------
+```
+java -version    # Java 17 ya usse upar dikhna chahiye
+mvn -version     # Maven 3.8 ya usse upar dikhna chahiye
+```
+
+AGAR ERROR AAYE:
+----------------
+- "Command not found" → PATH mein add karo
+- Version purana hai → Latest version install karo
+- Permission denied → sudo/admin rights use karo
+
+
+================================================================================
+🚀 SECTION 6: PROJECT KAISE RUN KAREIN
+================================================================================
+
+METHOD 1: RUN SCRIPTS USE KARKE (SABSE AASAN)
+----------------------------------------------
+
+LINUX/MAC PE:
+```
+chmod +x run.sh
+./run.sh
+```
+
+WINDOWS PE:
+```
+run.bat
+```
+
+Bas! Script automatically sab kuch kar degi:
+- Project build karega
+- Dependencies download karega
+- Server start karega
+- Dashboard open karne ka link degi
+
+METHOD 2: MANUAL COMMANDS (STEP BY STEP)
+-----------------------------------------
+
+STEP 1: Project Build Karo
+```
+mvn clean package
+```
+
+Ye command kya karti hai:
+- Sabhi dependencies download karti hai (Gson, H2, Logback, etc.)
+- Java code compile karti hai (.java → .class files)
+- Tests run karti hai (agar koi ho)
+- Ek executable JAR file banati hai target/ folder mein
+
+STEP 2: Application Run Karo
+```
+java -jar target/db-cluster-1.0-SNAPSHOT.jar
+```
+
+JAB TUM RUN KAROGE, YE HOGA:
+-----------------------------
+1. Server port 8080 pe start hoga
+2. 3 H2 databases initialize honge:
+   - n01-p (PRIMARY) - TCP:9101, Console:8081
+   - n02-r (REPLICA) - TCP:9102, Console:8082
+   - n03-r (REPLICA) - TCP:9103, Console:8083
+3. Sample data automatically PRIMARY mein add hoga
+4. Replication se data replicas mein copy hoga
+5. Dashboard ready ho jayega
+
+CONSOLE MEIN YE DIKHEGA:
+-------------------------
+===========================================
+  Alpha-01 DB Cluster Server Starting...  
+===========================================
+H2 started for n01-p | TCP: 9101 | Console: http://localhost:8081
+H2 started for n02-r | TCP: 9102 | Console: http://localhost:8082
+H2 started for n03-r | TCP: 9103 | Console: http://localhost:8083
+===========================================
+  Server running at http://localhost:8080
+  Dashboard: http://localhost:8080/
+  API:       http://localhost:8080/api/status
+===========================================
+
+KAHAN KAHAN ACCESS KAR SAKTE HO:
+---------------------------------
+✅ Main Dashboard: http://localhost:8080
+✅ API Status: http://localhost:8080/api/status
+✅ H2 Console (n01-p): http://localhost:8081
+✅ H2 Console (n02-r): http://localhost:8082
+✅ H2 Console (n03-r): http://localhost:8083
+
+SERVER BAND KAISE KAREIN:
+--------------------------
+Terminal mein Ctrl+C press karo jahan server chal raha hai
+
+AGAR ERROR AAYE:
+----------------
+❌ "Port 8080 already in use"
+   → Koi aur application port 8080 use kar rahi hai
+   → Us application ko band karo ya port change karo
+
+❌ "Java not found"
+   → Java install nahi hai ya PATH mein nahi hai
+   → Section 5 dekho installation ke liye
+
+❌ "Maven not found"
+   → Maven install nahi hai ya PATH mein nahi hai
+   → Section 5 dekho installation ke liye
+
+
+================================================================================
+✨ SECTION 7: FEATURES KI DETAILED EXPLANATION
+================================================================================
+
+FEATURE 1: LIVE DASHBOARD
+--------------------------
+Ek beautiful web interface jo real-time mein dikhata hai:
+
+✅ Node Status Cards
+   - Har node ki health (alive/dead)
+   - Role (PRIMARY/REPLICA)
+   - Kitne records stored hain
+   - Throughput (operations per second)
+
+✅ Animated Topology
+   - Data flow ka visual representation
+   - Arrows dikhate hain kahan data ja raha hai
+   - Colors different operations ke liye (write=blue, read=cyan, etc.)
+
+✅ Write Panel
+   - Naye key-value pairs add karne ke liye
+   - JSON format mein value daal sakte ho
+
+✅ Read Panel
+   - Key se value fetch karne ke liye
+   - Load balancing automatically hoti hai
+
+✅ Data Table
+   - Saare stored records ek table mein
+   - Key, Value, Version dikhta hai
+   - Delete button har row mein
+
+✅ Event Log
+   - Real-time cluster events
+   - Writes, reads, failovers, errors sab dikhta hai
+   - Timestamp ke saath
+
+✅ Node Controls
+   - "Deactivate" button - node ko kill karne ke liye
+   - "Revive Node" button - node ko wapas alive karne ke liye
+
+FEATURE 2: WRITE OPERATIONS
+----------------------------
+KAISE KAAM KARTA HAI:
+
+1. User ek key-value pair submit karta hai
+   Example: key="user:123", value='{"name":"John","age":30}'
+
+2. Request PRIMARY node pe jaati hai (sirf PRIMARY pe write hota hai)
+
+3. Data PRIMARY database mein save hota hai
+
+4. Version number automatically increment hota hai
+   - Pehli baar write: version=1
+   - Dusri baar same key: version=2
+   - Teesri baar: version=3
+
+5. PRIMARY automatically sabhi alive REPLICA nodes ko data bhejta hai
+
+6. Replicas apne database mein same data save karte hain
+
+7. Event log mein entry add hoti hai: "Write Committed"
+
+EXAMPLE:
+--------
+Input:
+  Key: user:456
+  Value: {"name":"Alice","role":"Admin"}
+
+Process:
+  → PRIMARY (n01-p) mein write
+  → Version 1 assign
+  → Replicate to n02-r ✓
+  → Replicate to n03-r ✓
+  → Success message
+
+Result:
+  Sabhi 3 nodes mein same data hai!
+
+FEATURE 3: READ OPERATIONS
+---------------------------
+KAISE KAAM KARTA HAI:
+
+1. User ek key request karta hai
+   Example: key="user:456"
+
+2. Load Balancer Round-Robin algorithm use karta hai
+   - Pehli request → n01-p
+   - Dusri request → n02-r
+   - Teesri request → n03-r
+   - Chauthi request → n01-p (cycle repeat)
+
+3. Selected node se data fetch hota hai
+
+4. Response mein ye milta hai:
+   - Key
+   - Value
+   - Version number
+   - Kis node se aaya (for debugging)
+
+LOAD BALANCING EXAMPLE:
+------------------------
+Request 1: Read "user:123" → n01-p se fetch
+Request 2: Read "user:456" → n02-r se fetch
+Request 3: Read "user:789" → n03-r se fetch
+Request 4: Read "user:123" → n01-p se fetch (cycle repeat)
+
+BENEFIT:
+--------
+- Load equally distribute hota hai
+- Koi ek node overloaded nahi hota
+- Fast response time milta hai
+
+
+FEATURE 4: AUTOMATIC FAILOVER
+------------------------------
+YE SABSE IMPORTANT FEATURE HAI!
+
+SCENARIO: PRIMARY node fail ho jaye
+
+KYA HOTA HAI STEP BY STEP:
+
+1. PRIMARY node (n01-p) crash ho jata hai ya deactivate ho jata hai
+
+2. System detect karta hai ki PRIMARY nahi hai
+
+3. Automatically pehla alive REPLICA PRIMARY ban jata hai
+   Example: n02-r ab PRIMARY ban gaya
+
+4. Sabhi future writes ab naye PRIMARY (n02-r) pe jaate hain
+
+5. Event log mein entry: "Failover! n02-r promoted to PRIMARY"
+
+6. System bina ruke kaam karta rehta hai!
+
+EXAMPLE FLOW:
+-------------
+Initial State:
+  n01-p → PRIMARY (alive)
+  n02-r → REPLICA (alive)
+  n03-r → REPLICA (alive)
+
+User clicks "Deactivate" on n01-p:
+  n01-p → DEAD
+  n02-r → PRIMARY (auto-promoted) ✓
+  n03-r → REPLICA (alive)
+
+Ab writes n02-r pe jaate hain:
+  Write "config:theme" → n02-r (new PRIMARY)
+  Replicate to n03-r ✓
+  n01-p dead hai, skip
+
+BENEFIT:
+--------
+- Zero downtime! System chalta rehta hai
+- Data loss nahi hota (replicas mein backup hai)
+- Users ko pata bhi nahi chalta ki PRIMARY change hua
+
+FEATURE 5: NODE REVIVAL
+------------------------
+Agar koi node dead ho gaya hai, use wapas alive kar sakte ho!
+
+KYA HOTA HAI:
+
+1. User "Revive Node" button click karta hai
+
+2. Node alive mark ho jata hai
+
+3. System check karta hai:
+   
+   CASE A: Agar koi PRIMARY nahi hai
+   → Ye revived node PRIMARY ban jata hai
+   → Event: "Auto-Elected as PRIMARY"
+   
+   CASE B: Agar PRIMARY already hai
+   → Revived node PRIMARY se saara data sync karta hai
+   → Sabhi records copy ho jaate hain
+   → Node REPLICA ke roop mein cluster join karta hai
+   → Event: "Node Re-sync complete"
+
+4. Node wapas normal operations mein participate karta hai
+
+EXAMPLE:
+--------
+n01-p dead tha, ab revive kar rahe hain:
+
+Before Revival:
+  n01-p → DEAD
+  n02-r → PRIMARY
+  n03-r → REPLICA
+
+Click "Revive Node" on n01-p:
+  → n01-p alive ho gaya
+  → n02-r abhi bhi PRIMARY hai
+  → n01-p sync karta hai n02-r se
+  → Saare records copy ho gaye
+  → n01-p ab REPLICA ban gaya
+
+After Revival:
+  n01-p → REPLICA (alive, synced)
+  n02-r → PRIMARY
+  n03-r → REPLICA
+
+FEATURE 6: DATA VERSIONING
+---------------------------
+Har write operation version number increment karta hai
+
+EXAMPLE:
+--------
+Write 1: key="config", value="v1" → version=1
+Write 2: key="config", value="v2" → version=2
+Write 3: key="config", value="v3" → version=3
+
+BENEFIT:
+--------
+- Track kar sakte ho kitni baar data change hua
+- Conflicts resolve karne mein help karta hai
+- Debugging easy ho jati hai
+
+FEATURE 7: H2 DATABASE CONSOLES
+--------------------------------
+Har node ka apna web console hai jahan tum directly SQL queries run kar sakte ho!
+
+KAISE ACCESS KAREIN:
+
+1. Browser mein open karo: http://localhost:8081 (for n01-p)
+
+2. Connection details enter karo:
+   JDBC URL: jdbc:h2:tcp://localhost:9101/mem:n01-p
+   Username: sa
+   Password: (blank chhod do)
+
+3. "Connect" button click karo
+
+4. Ab SQL queries run kar sakte ho:
+   ```sql
+   SELECT * FROM kv_store;
+   SELECT COUNT(*) FROM kv_store;
+   SELECT * FROM kv_store WHERE kv_key = 'user:123';
+   ```
+
+BENEFIT:
+--------
+- Direct database access
+- SQL queries test kar sakte ho
+- Data inspect kar sakte ho
+- Debugging ke liye useful
+
+
+================================================================================
+📡 SECTION 8: API REFERENCE
+================================================================================
+
+API 1: CLUSTER STATUS GET KARO
+-------------------------------
+Request:
+  GET /api/status
+
+Response Example:
+{
+  "clusterHealthy": true,
+  "primaryId": "n01-p",
+  "nodes": [
+    {
+      "id": "n01-p",
+      "role": "PRIMARY",
+      "alive": true,
+      "isPrimary": true,
+      "ip": "127.0.0.1:9001",
+      "records": 4,
+      "throughput": 14200,
+      "consoleUrl": "http://localhost:8081",
+      "jdbcUrl": "jdbc:h2:tcp://localhost:9101/mem:n01-p"
+    }
+  ],
+  "logs": [...]
+}
+
+Kya milta hai:
+- Cluster healthy hai ya nahi
+- Kaun PRIMARY hai
+- Sabhi nodes ki details
+- Recent event logs
+
+API 2: DATA WRITE KARO
+-----------------------
+Request:
+  POST /api/write
+  Content-Type: application/json
+  
+  Body:
+  {
+    "key": "user:789",
+    "value": "{\"name\":\"Bob\",\"age\":25}"
+  }
+
+Response:
+{
+  "success": true,
+  "message": "Written to primary and replicated"
+}
+
+Kya hota hai:
+- Data PRIMARY mein save hota hai
+- Automatically replicas mein copy hota hai
+- Success/failure message milta hai
+
+API 3: DATA READ KARO
+----------------------
+Request:
+  GET /api/read?key=user:789
+
+Response:
+{
+  "key": "user:789",
+  "value": "{\"name\":\"Bob\",\"age\":25}",
+  "version": 1,
+  "node": "n02-r"
+}
+
+Kya milta hai:
+- Key ki value
+- Version number
+- Kis node se data aaya
+
+Agar key nahi mili:
+{
+  "error": "Key not found"
+}
+
+API 4: SABHI KEYS GET KARO
+---------------------------
+Request:
+  GET /api/keys
+
+Response:
+[
+  {
+    "key": "user:789",
+    "value": "{\"name\":\"Bob\",\"age\":25}",
+    "version": "v1"
+  },
+  {
+    "key": "config:theme",
+    "value": "{\"mode\":\"dark\"}",
+    "version": "v2"
+  }
+]
+
+Kya milta hai:
+- Sabhi stored keys ki list
+- Har key ki value aur version
+
+API 5: KEY DELETE KARO
+-----------------------
+Request:
+  DELETE /api/delete?key=user:789
+
+Response:
+{
+  "success": true,
+  "message": "Deleted"
+}
+
+Kya hota hai:
+- Key PRIMARY se delete hoti hai
+- Automatically replicas se bhi delete hoti hai
+
+API 6: NODE KILL KARO
+----------------------
+Request:
+  POST /api/node/kill/n01-p
+
+Response:
+{
+  "success": true,
+  "message": "n01-p deactivated"
+}
+
+Kya hota hai:
+- Node dead mark ho jata hai
+- Agar PRIMARY tha, toh failover hota hai
+- Event log mein entry add hoti hai
+
+API 7: NODE REVIVE KARO
+------------------------
+Request:
+  POST /api/node/revive/n01-p
+
+Response:
+{
+  "success": true,
+  "message": "n01-p revived"
+}
+
+Kya hota hai:
+- Node alive mark ho jata hai
+- Data sync hota hai PRIMARY se
+- Node cluster mein wapas join karta hai
+
+
+================================================================================
+🧪 SECTION 9: TESTING AUR EXPERIMENTS
+================================================================================
+
+EXPERIMENT 1: BASIC WRITE AUR READ
+-----------------------------------
+Step 1: Dashboard open karo: http://localhost:8080
+
+Step 2: Write panel mein enter karo:
+  Key: test:001
+  Value: {"status":"active","priority":"high"}
+
+Step 3: "Commit Write" button click karo
+
+Step 4: Event log check karo - "Write Committed" dikhega
+
+Step 5: Read panel mein enter karo:
+  Key: test:001
+
+Step 6: "Fetch Read" button click karo
+
+Step 7: Result dekho - tumhara value display hoga
+
+EXPECTED RESULT:
+- Write successful hoga
+- Data sabhi 3 nodes mein replicate hoga
+- Read kisi bhi node se ho sakta hai
+- Value exactly same milega
+
+EXPERIMENT 2: FAILOVER TEST KARO
+---------------------------------
+Step 1: Dashboard pe dekho kaun PRIMARY hai (blue card)
+  Example: n01-p PRIMARY hai
+
+Step 2: Kuch data write karo (3-4 keys)
+
+Step 3: PRIMARY node pe "Deactivate" button click karo
+
+Step 4: Event log dekho:
+  - "Node Deactivated (was PRIMARY)" dikhega
+  - "Failover! n02-r promoted to PRIMARY" dikhega
+
+Step 5: Ab naya data write karo
+
+Step 6: Check karo - write abhi bhi kaam kar raha hai!
+
+Step 7: Data table dekho - purana data safe hai
+
+EXPECTED RESULT:
+- PRIMARY change ho gaya
+- Koi data loss nahi hua
+- System bina ruke kaam kar raha hai
+- Naye writes naye PRIMARY pe ja rahe hain
+
+EXPERIMENT 3: NODE REVIVAL AUR SYNC
+------------------------------------
+Step 1: PRIMARY node (n01-p) ko kill karo
+  → n02-r PRIMARY ban jayega
+
+Step 2: Jab n02-r PRIMARY hai, naya data write karo
+  Key: after_failover
+  Value: {"test":"data"}
+
+Step 3: Ab n01-p ko revive karo ("Revive Node" button)
+
+Step 4: Event log dekho:
+  - "Node Revived" dikhega
+  - "Node Re-sync" dikhega
+
+Step 5: H2 Console open karo for n01-p: http://localhost:8081
+
+Step 6: SQL query run karo:
+  SELECT * FROM kv_store WHERE kv_key = 'after_failover';
+
+Step 7: Check karo - data mil gaya!
+
+EXPECTED RESULT:
+- n01-p wapas alive ho gaya
+- Saara data sync ho gaya
+- n01-p ab REPLICA hai (n02-r PRIMARY hai)
+
+EXPERIMENT 4: LOAD BALANCING DEKHO
+-----------------------------------
+Step 1: Browser console open karo (F12 press karo)
+
+Step 2: Console mein ye code paste karo:
+```javascript
+for(let i=0; i<9; i++) {
+  fetch('/api/read?key=usr:9021')
+    .then(r=>r.json())
+    .then(d=>console.log('Request', i+1, '→ Node:', d.node));
+}
+```
+
+Step 3: Enter press karo
+
+Step 4: Console output dekho:
+  Request 1 → Node: n01-p
+  Request 2 → Node: n02-r
+  Request 3 → Node: n03-r
+  Request 4 → Node: n01-p
+  Request 5 → Node: n02-r
+  Request 6 → Node: n03-r
+  ...
+
+EXPECTED RESULT:
+- Requests equally distribute ho rahe hain
+- Round-Robin pattern dikh raha hai
+- Sabhi alive nodes use ho rahe hain
+
+EXPERIMENT 5: DIRECT DATABASE ACCESS
+-------------------------------------
+Step 1: H2 Console open karo: http://localhost:8081
+
+Step 2: Connection details:
+  JDBC URL: jdbc:h2:tcp://localhost:9101/mem:n01-p
+  Username: sa
+  Password: (blank)
+
+Step 3: "Connect" click karo
+
+Step 4: SQL queries try karo:
+
+Query 1: Sabhi data dekho
+```sql
+SELECT * FROM kv_store;
+```
+
+Query 2: Count karo kitne records hain
+```sql
+SELECT COUNT(*) FROM kv_store;
+```
+
+Query 3: Specific key search karo
+```sql
+SELECT * FROM kv_store WHERE kv_key LIKE 'user%';
+```
+
+Query 4: Latest updated records dekho
+```sql
+SELECT * FROM kv_store ORDER BY updated_at DESC LIMIT 5;
+```
+
+EXPECTED RESULT:
+- Direct database access mil gaya
+- SQL queries kaam kar rahi hain
+- Data structure dikh raha hai
+
+EXPERIMENT 6: STRESS TEST
+--------------------------
+Step 1: Multiple writes quickly karo (10-15 keys)
+
+Step 2: Throughput numbers dekho node cards pe
+
+Step 3: Event log dekho - sabhi operations log ho rahe hain
+
+Step 4: Data table refresh karo - sabhi entries dikhengi
+
+Step 5: Ek node kill karo
+
+Step 6: Aur writes karo - abhi bhi kaam karega
+
+EXPECTED RESULT:
+- System fast respond kar raha hai
+- Throughput numbers update ho rahe hain
+- Node failure se koi problem nahi
+
+
+================================================================================
+📁 SECTION 10: PROJECT STRUCTURE
+================================================================================
+
+FOLDER STRUCTURE:
+-----------------
+db-cluster/
+│
+├── pom.xml                          # Maven configuration file
+├── run.sh                           # Linux/Mac run script
+├── run.bat                          # Windows run script
+├── README.md                        # Quick start guide
+│
+├── frontend/
+│   └── index.html                   # Dashboard UI (HTML+CSS+JS)
+│
+└── src/main/
+    ├── java/com/cluster/
+    │   │
+    │   ├── server/
+    │   │   └── ClusterApp.java      # Main entry point
+    │   │
+    │   ├── db/
+    │   │   └── DatabaseManager.java # Core database logic
+    │   │
+    │   ├── loadbalancer/
+    │   │   └── LoadBalancer.java    # Load balancing logic
+    │   │
+    │   ├── handler/
+    │   │   ├── ApiHandler.java      # REST API handler
+    │   │   └── StaticHandler.java   # Frontend file server
+    │   │
+    │   └── model/
+    │       ├── DbNode.java           # Node data model
+    │       └── EventLog.java         # Event log model
+    │
+    └── resources/
+        └── logback.xml               # Logging configuration
+
+HAR FILE KA KAAM:
+-----------------
+
+1. ClusterApp.java (ENTRY POINT)
+   Kya karta hai:
+   - DatabaseManager initialize karta hai
+   - LoadBalancer banata hai
+   - HTTP server start karta hai (port 8080)
+   - API routes setup karta hai
+   - Frontend files serve karta hai
+   - Shutdown hook register karta hai
+
+   Main method yahan hai - program yahan se start hota hai!
+
+2. DatabaseManager.java (CORE LOGIC)
+   Kya karta hai:
+   - 3 H2 database instances manage karta hai
+   - Write operations handle karta hai (PRIMARY pe)
+   - Read operations handle karta hai (kisi bhi node se)
+   - Replication logic implement karta hai
+   - Automatic failover perform karta hai
+   - Node health monitor karta hai (heartbeat)
+   - Throughput track karta hai
+   - Event logs maintain karta hai
+
+   Ye sabse important file hai - saara business logic yahan hai!
+
+3. LoadBalancer.java (LOAD BALANCING)
+   Kya karta hai:
+   - Round-Robin algorithm implement karta hai
+   - Next node select karta hai READ ke liye
+   - PRIMARY node return karta hai WRITE ke liye
+   - Cluster health summary provide karta hai
+
+   Simple but powerful - traffic distribute karta hai!
+
+4. ApiHandler.java (REST API)
+   Kya karta hai:
+   - Sabhi HTTP requests handle karta hai
+   - URL routes manage karta hai (/api/status, /api/write, etc.)
+   - Request body parse karta hai (JSON)
+   - DatabaseManager methods call karta hai
+   - Response JSON format mein return karta hai
+   - CORS headers set karta hai
+
+   Frontend aur backend ke beech bridge hai!
+
+5. StaticHandler.java (FILE SERVER)
+   Kya karta hai:
+   - Frontend files serve karta hai (HTML, CSS, JS)
+   - Content type detect karta hai
+   - File not found handle karta hai
+   - Security check karta hai (path traversal prevent)
+
+   Dashboard ko serve karne ke liye!
+
+6. DbNode.java (DATA MODEL)
+   Kya store karta hai:
+   - Node ID (n01-p, n02-r, etc.)
+   - Role (PRIMARY/REPLICA)
+   - Port numbers (TCP, Console)
+   - Alive status (true/false)
+   - Record count
+   - Throughput
+   - Last heartbeat time
+
+   Har node ki information yahan hai!
+
+7. EventLog.java (LOG MODEL)
+   Kya store karta hai:
+   - Event type (SUCCESS, INFO, WARNING, ERROR)
+   - Title (short description)
+   - Detail (full message)
+   - Timestamp
+
+   Cluster events track karne ke liye!
+
+8. pom.xml (MAVEN CONFIG)
+   Kya define karta hai:
+   - Project metadata (name, version)
+   - Dependencies (H2, Gson, Logback)
+   - Build plugins (Maven Shade)
+   - Java version (17)
+
+   Maven ko batata hai kya download karna hai!
+
+9. logback.xml (LOGGING CONFIG)
+   Kya define karta hai:
+   - Log format (timestamp, level, message)
+   - Log level (INFO, WARN, ERROR)
+   - Console output pattern
+
+   Console mein kaise logs print honge!
+
+10. index.html (DASHBOARD UI)
+    Kya hai:
+    - Complete web dashboard
+    - HTML structure
+    - Tailwind CSS styling
+    - JavaScript for API calls
+    - SVG animations
+    - Real-time updates
+
+    Beautiful UI jo tum browser mein dekhte ho!
+
+
+================================================================================
+⚙️ SECTION 11: INTERNAL WORKING (DETAILED)
+================================================================================
+
+STARTUP SEQUENCE (STEP BY STEP)
+--------------------------------
+
+STEP 1: H2 SERVERS START HOTE HAIN
+-----------------------------------
+Har node ke liye:
+  → TCP Server start hota hai (JDBC connections ke liye)
+     Example: n01-p → Port 9101
+  → Web Console Server start hota hai (browser access ke liye)
+     Example: n01-p → Port 8081
+
+Console mein dikhta hai:
+  "H2 started for n01-p | TCP: 9101 | Console: http://localhost:8081"
+
+STEP 2: DATABASE CONNECTIONS BANTE HAIN
+----------------------------------------
+Har node ke liye:
+  → JDBC connection create hota hai
+     URL: jdbc:h2:tcp://localhost:9101/mem:n01-p
+  → Schema initialize hota hai (kv_store table banata hai)
+  → Sample data seed hota hai (sirf PRIMARY mein)
+
+Sample data:
+  - usr:9021 → {"name":"John Doe","role":"Admin"}
+  - cfg:theme → {"mode":"light","accent":"#0058be"}
+  - sys:uptime → {"start":1715829312}
+  - auth:token_6 → {"exp":1715915712,"scope":"all"}
+
+STEP 3: INITIAL REPLICATION
+----------------------------
+PRIMARY se sabhi replicas mein data copy hota hai:
+  n01-p (PRIMARY) → fullSync() → n02-r (REPLICA)
+  n01-p (PRIMARY) → fullSync() → n03-r (REPLICA)
+
+Ab sabhi 3 nodes mein same data hai!
+
+STEP 4: MONITORING START HOTI HAI
+----------------------------------
+Do background threads start hote hain:
+
+Thread 1: Heartbeat Monitor (har 5 seconds)
+  → Har node ki health check karta hai
+  → lastHeartbeat timestamp update karta hai
+  → Record count update karta hai
+
+Thread 2: Throughput Tracker (har 1 second)
+  → Operations count karta hai
+  → Throughput calculate karta hai (ops/sec)
+  → Node cards pe display ke liye
+
+STEP 5: HTTP SERVER READY
+--------------------------
+Port 8080 pe server listen karta hai:
+  → Dashboard route: / → StaticHandler
+  → API routes: /api/* → ApiHandler
+
+Console mein dikhta hai:
+  "Server running at http://localhost:8080"
+
+WRITE FLOW (DETAILED EXPLANATION)
+----------------------------------
+
+USER ACTION:
+  Dashboard pe Write panel mein:
+    Key: user:999
+    Value: {"name":"Charlie","age":28}
+  "Commit Write" button click
+
+STEP 1: HTTP REQUEST
+  POST /api/write
+  Body: {"key":"user:999","value":"{\"name\":\"Charlie\",\"age\":28}"}
+
+STEP 2: ApiHandler.handleWrite()
+  → Request body parse karta hai (JSON → Map)
+  → Key aur value extract karta hai
+  → Validation karta hai (blank nahi hona chahiye)
+
+STEP 3: DatabaseManager.write(key, value)
+  → PRIMARY node dhundta hai
+  → Agar PRIMARY nahi mila → Error return
+
+STEP 4: VERSION CHECK
+  → Database query: SELECT version FROM kv_store WHERE kv_key = 'user:999'
+  → Agar key exist karti hai → current version + 1
+  → Agar nahi hai → version = 1
+
+STEP 5: PRIMARY MEIN WRITE
+  SQL Query:
+    MERGE INTO kv_store (kv_key, kv_value, version, updated_at) 
+    KEY(kv_key) 
+    VALUES ('user:999', '{"name":"Charlie","age":28}', 1, CURRENT_TIMESTAMP)
+  
+  MERGE command kya karta hai:
+    - Agar key exist karti hai → UPDATE
+    - Agar nahi hai → INSERT
+
+STEP 6: OPERATION COUNT INCREMENT
+  → opCounters.get("n01-p").incrementAndGet()
+  → Throughput tracking ke liye
+
+STEP 7: RECORD COUNT UPDATE
+  → SELECT COUNT(*) FROM kv_store
+  → Node card pe display ke liye
+
+STEP 8: EVENT LOG
+  → addLog("SUCCESS", "Write Committed", "Key 'user:999' written to n01-p v1")
+
+STEP 9: REPLICATION (ASYNC)
+  Har alive REPLICA ke liye:
+    → Same MERGE query run karta hai
+    → Agar success → Log: "Replicated to n02-r"
+    → Agar fail → Log: "Replication Failed" (but continue)
+
+STEP 10: RESPONSE
+  → Return: {"success": true, "message": "Written to primary and replicated"}
+
+TOTAL TIME: ~50-100ms (depending on system)
+
+READ FLOW (DETAILED EXPLANATION)
+---------------------------------
+
+USER ACTION:
+  Dashboard pe Read panel mein:
+    Key: user:999
+  "Fetch Read" button click
+
+STEP 1: HTTP REQUEST
+  GET /api/read?key=user:999
+
+STEP 2: ApiHandler.handleRead()
+  → Query string parse karta hai
+  → Key extract karta hai: "user:999"
+  → Validation karta hai
+
+STEP 3: DatabaseManager.read(key)
+  → PRIMARY node dhundta hai (consistency ke liye)
+  → Agar PRIMARY nahi mila → null return
+
+STEP 4: DATABASE QUERY
+  SQL Query:
+    SELECT kv_key, kv_value, version 
+    FROM kv_store 
+    WHERE kv_key = 'user:999'
+
+STEP 5: RESULT PROCESS
+  Agar data mila:
+    → Map banata hai:
+      {
+        "key": "user:999",
+        "value": "{\"name\":\"Charlie\",\"age\":28}",
+        "version": 1,
+        "node": "n01-p"
+      }
+    → Operation count increment
+    → Event log: "Read Executed"
+  
+  Agar nahi mila:
+    → null return (404 error)
+
+STEP 6: RESPONSE
+  → Return: Map with key, value, version, node
+
+TOTAL TIME: ~10-30ms (very fast!)
+
+FAILOVER FLOW (DETAILED EXPLANATION)
+-------------------------------------
+
+USER ACTION:
+  PRIMARY node (n01-p) pe "Deactivate" button click
+
+STEP 1: HTTP REQUEST
+  POST /api/node/kill/n01-p
+
+STEP 2: DatabaseManager.killNode("n01-p")
+  → Node object dhundta hai
+  → Agar nahi mila → false return
+
+STEP 3: NODE STATUS UPDATE
+  → node.setAlive(false) → Node dead mark
+  → node.setPrimary(false) → PRIMARY flag remove
+
+STEP 4: EVENT LOG
+  → addLog("WARNING", "Node Deactivated", "n01-p has been taken offline (was PRIMARY)")
+
+STEP 5: FAILOVER TRIGGER
+  → wasPrimary check karta hai
+  → Agar true → electNewPrimary() call
+
+STEP 6: electNewPrimary() METHOD
+  Loop through all nodes:
+    → Agar node alive hai AND primary nahi hai
+    → Us node ko PRIMARY bana do
+    → Break (pehla mila, use select kar liya)
+
+  Example:
+    n01-p → dead
+    n02-r → alive, not primary → SELECT THIS ✓
+    n03-r → alive, not primary
+
+STEP 7: NEW PRIMARY SET
+  → n02-r.setPrimary(true)
+  → Event log: "Failover! n02-r promoted to PRIMARY"
+
+STEP 8: CONSOLE LOG
+  → log.warn("Failover: n02-r is now PRIMARY")
+
+STEP 9: RESPONSE
+  → Return: {"success": true, "message": "n01-p deactivated"}
+
+RESULT:
+  Ab sabhi future writes n02-r pe jaayenge!
+  Reads abhi bhi sabhi alive nodes se ho sakte hain!
+
+TOTAL TIME: ~5-10ms (instant!)
+
+REVIVAL FLOW (DETAILED EXPLANATION)
+------------------------------------
+
+USER ACTION:
+  Dead node (n01-p) pe "Revive Node" button click
+
+STEP 1: HTTP REQUEST
+  POST /api/node/revive/n01-p
+
+STEP 2: DatabaseManager.reviveNode("n01-p")
+  → Node object dhundta hai
+  → Agar nahi mila → false return
+
+STEP 3: NODE STATUS UPDATE
+  → node.setAlive(true) → Node alive mark
+  → node.setLastHeartbeat(currentTime) → Heartbeat update
+
+STEP 4: PRIMARY CHECK
+  → current_primary = getPrimary()
+  
+  CASE A: Agar primary == null (koi PRIMARY nahi hai)
+    → Ye revived node ko PRIMARY bana do
+    → node.setPrimary(true)
+    → Event: "Auto-Elected as PRIMARY"
+    → Console: "Auto-election: n01-p is now PRIMARY after revive"
+  
+  CASE B: Agar primary exist karta hai
+    → fullSync(primary, revived_node) call karo
+    → Saara data copy karo
+
+STEP 5: FULL SYNC PROCESS (CASE B)
+  → PRIMARY se sabhi records fetch karo:
+    SELECT kv_key, kv_value, version FROM kv_store
+
+  → Har record ke liye revived node mein write karo:
+    MERGE INTO kv_store (kv_key, kv_value, version) 
+    KEY(kv_key) 
+    VALUES (?, ?, ?)
+
+  → Record count update karo
+  → Event log: "Node Re-sync: n01-p synced to primary n02-r"
+
+STEP 6: FINAL EVENT LOG
+  → addLog("SUCCESS", "Node Revived", "n01-p is back online as REPLICA")
+
+STEP 7: RESPONSE
+  → Return: {"success": true, "message": "n01-p revived"}
+
+RESULT:
+  n01-p wapas cluster mein hai!
+  Saara data synced hai!
+  Ab reads n01-p se bhi ho sakti hain!
+
+TOTAL TIME: ~100-500ms (depending on data size)
+
+
+REPLICATION LOGIC (CODE LEVEL)
+-------------------------------
+
+SYNCHRONOUS WRITE TO PRIMARY:
+```java
+// PRIMARY node ka connection le lo
+Connection conn = connections.get(primary.getId());
+
+// Prepared statement banao
+PreparedStatement ps = conn.prepareStatement(
+  "MERGE INTO kv_store (kv_key, kv_value, version, updated_at) " +
+  "KEY(kv_key) VALUES (?, ?, ?, CURRENT_TIMESTAMP)"
+);
+
+// Parameters set karo
+ps.setString(1, key);        // Key
+ps.setString(2, value);      // Value
+ps.setInt(3, version);       // Version number
+
+// Execute karo
+ps.executeUpdate();
+```
+
+ASYNCHRONOUS REPLICATION TO REPLICAS:
+```java
+// Har replica ke liye loop
+for (DbNode node : nodes) {
+  // Sirf alive replicas ko replicate karo
+  if (!node.isPrimary() && node.isAlive()) {
+    try {
+      // Replica ka connection
+      Connection conn = connections.get(node.getId());
+      
+      // Same MERGE query
+      PreparedStatement ps = conn.prepareStatement(
+        "MERGE INTO kv_store (kv_key, kv_value, version, updated_at) " +
+        "KEY(kv_key) VALUES (?, ?, ?, CURRENT_TIMESTAMP)"
+      );
+      
+      ps.setString(1, key);
+      ps.setString(2, value);
+      ps.setInt(3, version);
+      ps.executeUpdate();
+      
+      // Success log
+      addLog("INFO", "Replicated", "Key synced to " + node.getId());
+      
+    } catch (Exception e) {
+      // Agar fail ho jaye, log karo but continue
+      addLog("WARNING", "Replication Failed", 
+             "Failed to sync to " + node.getId());
+    }
+  }
+}
+```
+
+KEY POINTS:
+- PRIMARY write synchronous hai (wait karta hai)
+- REPLICA writes asynchronous hain (parallel mein hote hain)
+- Agar ek replica fail ho jaye, baaki continue karte hain
+- Eventually consistent model hai
+
+LOAD BALANCING ALGORITHM (CODE LEVEL)
+--------------------------------------
+
+ROUND-ROBIN IMPLEMENTATION:
+```java
+// Atomic counter (thread-safe)
+private AtomicInteger readIndex = new AtomicInteger(0);
+
+public DbNode getNextReadNode() {
+  // Sabhi alive nodes ki list banao
+  List<DbNode> aliveNodes = nodes.stream()
+    .filter(DbNode::isAlive)
+    .toList();
+  
+  // Agar koi alive nahi → null return
+  if (aliveNodes.isEmpty()) return null;
+  
+  // Next index calculate karo (modulo se wrap around)
+  int idx = Math.abs(readIndex.getAndIncrement() % aliveNodes.size());
+  
+  // Selected node return karo
+  DbNode selected = aliveNodes.get(idx);
+  
+  // Debug log
+  log.debug("Load balancer routed READ to: {}", selected.getId());
+  
+  return selected;
+}
+```
+
+EXAMPLE EXECUTION:
+------------------
+Alive nodes: [n01-p, n02-r, n03-r]
+
+Call 1: getNextReadNode()
+  readIndex = 0
+  idx = 0 % 3 = 0
+  return aliveNodes[0] = n01-p
+  readIndex becomes 1
+
+Call 2: getNextReadNode()
+  readIndex = 1
+  idx = 1 % 3 = 1
+  return aliveNodes[1] = n02-r
+  readIndex becomes 2
+
+Call 3: getNextReadNode()
+  readIndex = 2
+  idx = 2 % 3 = 2
+  return aliveNodes[2] = n03-r
+  readIndex becomes 3
+
+Call 4: getNextReadNode()
+  readIndex = 3
+  idx = 3 % 3 = 0 (wrap around!)
+  return aliveNodes[0] = n01-p
+  readIndex becomes 4
+
+BENEFITS:
+- Simple aur efficient
+- Thread-safe (AtomicInteger use karta hai)
+- Equal distribution
+- Automatic wrap around
+
+HEARTBEAT MONITORING (CODE LEVEL)
+----------------------------------
+
+SCHEDULED TASK:
+```java
+// Scheduler banao (background thread pool)
+ScheduledExecutorService scheduler = Executors.newScheduledThreadPool(2);
+
+// Har 5 seconds mein run karo
+scheduler.scheduleAtFixedRate(() -> {
+  // Har node ke liye
+  for (DbNode node : nodes) {
+    if (node.isAlive()) {
+      // Current timestamp set karo
+      node.setLastHeartbeat(System.currentTimeMillis());
+      
+      // Record count update karo
+      updateRecordCount(node);
+    }
+  }
+}, 5, 5, TimeUnit.SECONDS);
+//  ^ initial delay
+//     ^ period
+//        ^ time unit
+```
+
+RECORD COUNT UPDATE:
+```java
+private void updateRecordCount(DbNode node) {
+  try {
+    Connection conn = connections.get(node.getId());
+    if (conn != null) {
+      Statement stmt = conn.createStatement();
+      ResultSet rs = stmt.executeQuery("SELECT COUNT(*) FROM kv_store");
+      
+      if (rs.next()) {
+        long count = rs.getLong(1);
+        node.setRecordCount(count);
+      }
+    }
+  } catch (Exception ignored) {
+    // Agar error aaye, silently ignore (node dead ho sakta hai)
+  }
+}
+```
+
+THROUGHPUT TRACKING:
+```java
+// Last count track karne ke liye map
+Map<String, Long> lastCount = new ConcurrentHashMap<>();
+
+// Har 1 second mein run karo
+scheduler.scheduleAtFixedRate(() -> {
+  for (DbNode node : nodes) {
+    // Current operations count
+    long current = opCounters.get(node.getId()).get();
+    
+    // Last count (default 0)
+    long last = lastCount.getOrDefault(node.getId(), 0L);
+    
+    // Throughput = current - last (operations in last 1 second)
+    node.setThroughput(current - last);
+    
+    // Update last count
+    lastCount.put(node.getId(), current);
+  }
+}, 1, 1, TimeUnit.SECONDS);
+```
+
+EXAMPLE:
+--------
+Time 0s: opCount = 0, lastCount = 0, throughput = 0
+Time 1s: opCount = 10, lastCount = 0, throughput = 10
+Time 2s: opCount = 25, lastCount = 10, throughput = 15
+Time 3s: opCount = 40, lastCount = 25, throughput = 15
+
+DATABASE SCHEMA
+---------------
+
+TABLE: kv_store
+```sql
+CREATE TABLE IF NOT EXISTS kv_store (
+    kv_key VARCHAR(255) PRIMARY KEY,    -- Unique key
+    kv_value TEXT NOT NULL,             -- JSON value
+    version INT DEFAULT 1,              -- Version number
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+)
+```
+
+COLUMNS EXPLAINED:
+- kv_key: Primary key, unique identifier
+- kv_value: Actual data (JSON string)
+- version: Increments on every update
+- created_at: First insert ka timestamp
+- updated_at: Last update ka timestamp
+
+EXAMPLE DATA:
+```
+kv_key          | kv_value                              | version | created_at          | updated_at
+----------------|---------------------------------------|---------|---------------------|--------------------
+usr:9021        | {"name":"John Doe","role":"Admin"}   | 14      | 2024-05-16 10:30:00 | 2024-05-16 15:45:00
+cfg:theme       | {"mode":"light","accent":"#0058be"}  | 2       | 2024-05-16 10:30:00 | 2024-05-16 11:00:00
+sys:uptime      | {"start":1715829312}                 | 842     | 2024-05-16 10:30:00 | 2024-05-16 16:00:00
+auth:token_6    | {"exp":1715915712,"scope":"all"}     | 1       | 2024-05-16 10:30:00 | 2024-05-16 10:30:00
+```
+
+
+================================================================================
+🐛 SECTION 12: TROUBLESHOOTING
+================================================================================
+
+PROBLEM 1: "Java not found" ERROR
+----------------------------------
+SYMPTOMS:
+  Terminal mein: "java: command not found"
+  Ya: "'java' is not recognized as an internal or external command"
+
+SOLUTION:
+  Step 1: Check karo Java installed hai ya nahi
+    java -version
+  
+  Step 2: Agar nahi hai, install karo:
+    Windows: Oracle/Adoptium se download karo
+    Mac: brew install openjdk@17
+    Linux: sudo apt install openjdk-17-jdk
+  
+  Step 3: PATH mein add karo:
+    Windows: System Properties → Environment Variables → Path
+    Linux/Mac: ~/.bashrc mein export PATH=$PATH:/path/to/java/bin
+  
+  Step 4: Terminal restart karo aur verify karo:
+    java -version
+
+PROBLEM 2: "Maven not found" ERROR
+-----------------------------------
+SYMPTOMS:
+  Terminal mein: "mvn: command not found"
+  Ya: "'mvn' is not recognized as an internal or external command"
+
+SOLUTION:
+  Step 1: Check karo Maven installed hai ya nahi
+    mvn -version
+  
+  Step 2: Agar nahi hai, install karo:
+    Windows: Maven website se download → extract → PATH add
+    Mac: brew install maven
+    Linux: sudo apt install maven
+  
+  Step 3: Verify karo:
+    mvn -version
+
+PROBLEM 3: "Port 8080 already in use"
+--------------------------------------
+SYMPTOMS:
+  Console mein: "Address already in use"
+  Ya: "java.net.BindException: Address already in use"
+
+SOLUTION:
+  Step 1: Dekho kaun port 8080 use kar raha hai
+    
+    Linux/Mac:
+      lsof -i :8080
+    
+    Windows:
+      netstat -ano | findstr :8080
+  
+  Step 2: Process ID (PID) note karo
+  
+  Step 3: Process kill karo
+    
+    Linux/Mac:
+      kill -9 <PID>
+    
+    Windows:
+      taskkill /PID <PID> /F
+  
+  ALTERNATIVE: Port change karo
+    ClusterApp.java mein:
+      private static final int PORT = 8080;
+    Change to:
+      private static final int PORT = 9090;
+
+PROBLEM 4: "Build failed - Dependencies not downloading"
+---------------------------------------------------------
+SYMPTOMS:
+  mvn clean package fail ho raha hai
+  "Could not resolve dependencies" error
+
+SOLUTION:
+  Step 1: Internet connection check karo
+  
+  Step 2: Maven cache clear karo
+    Linux/Mac:
+      rm -rf ~/.m2/repository
+    
+    Windows:
+      rmdir /s /q %USERPROFILE%\.m2\repository
+  
+  Step 3: Phir se build karo
+    mvn clean install
+  
+  Step 4: Agar abhi bhi fail ho, verbose output dekho
+    mvn clean package -X
+  
+  Step 5: Proxy settings check karo (agar office network hai)
+    ~/.m2/settings.xml mein proxy configure karo
+
+PROBLEM 5: "Dashboard shows 'Connection error'"
+------------------------------------------------
+SYMPTOMS:
+  Browser mein dashboard open hai but "Connection error" dikha raha hai
+  API calls fail ho rahi hain
+
+SOLUTION:
+  Step 1: Verify karo server chal raha hai
+    Terminal check karo - "Server running" message dikhna chahiye
+  
+  Step 2: Console mein errors check karo
+    Koi exception ya error message hai?
+  
+  Step 3: Direct API access try karo
+    Browser mein: http://localhost:8080/api/status
+    Agar ye kaam kare, frontend issue hai
+    Agar ye bhi fail ho, backend issue hai
+  
+  Step 4: Firewall check karo
+    Windows Firewall ya antivirus block kar sakta hai
+    Temporarily disable karke try karo
+  
+  Step 5: Browser console check karo (F12)
+    Network tab mein dekho kya error aa raha hai
+
+PROBLEM 6: "H2 Console won't connect"
+--------------------------------------
+SYMPTOMS:
+  H2 Console open ho raha hai but connect nahi ho raha
+  "Connection failed" error
+
+SOLUTION:
+  Step 1: JDBC URL verify karo
+    Correct format:
+      jdbc:h2:tcp://localhost:9101/mem:n01-p
+    
+    Common mistakes:
+      ❌ jdbc:h2:mem:n01-p (TCP missing)
+      ❌ jdbc:h2:tcp://localhost:8081/mem:n01-p (wrong port)
+  
+  Step 2: TCP server running hai check karo
+    Console logs mein dekho:
+      "H2 started for n01-p | TCP: 9101"
+  
+  Step 3: Port number match karo
+    n01-p → 9101
+    n02-r → 9102
+    n03-r → 9103
+  
+  Step 4: Username/Password verify karo
+    Username: sa
+    Password: (blank - kuch mat likho)
+
+PROBLEM 7: "Nodes not replicating"
+-----------------------------------
+SYMPTOMS:
+  Write karne ke baad replicas mein data nahi aa raha
+  Event log mein "Replication Failed" dikha raha hai
+
+SOLUTION:
+  Step 1: Event log carefully padho
+    Exact error message kya hai?
+  
+  Step 2: Sabhi nodes alive hain check karo
+    Dashboard pe green dot dikhna chahiye
+  
+  Step 3: Nodes kill aur revive karo
+    Deactivate → Revive → Data sync hoga
+  
+  Step 4: Console logs check karo
+    SQL errors ya connection errors?
+  
+  Step 5: H2 Console se manually check karo
+    Har node mein:
+      SELECT * FROM kv_store;
+    Compare karo data same hai ya nahi
+
+PROBLEM 8: "Failover not working"
+----------------------------------
+SYMPTOMS:
+  PRIMARY kill karne ke baad naya PRIMARY nahi ban raha
+  Writes fail ho rahi hain
+
+SOLUTION:
+  Step 1: Kam se kam ek REPLICA alive hai check karo
+    Agar sabhi nodes dead hain, failover nahi hoga
+  
+  Step 2: Event log check karo
+    "Failover!" message dikhna chahiye
+  
+  Step 3: Node cards check karo
+    Kisi node pe "PRIMARY" badge dikhna chahiye
+  
+  Step 4: Console logs check karo
+    "Failover: n02-r is now PRIMARY" message
+  
+  Step 5: Write try karo failover ke baad
+    Agar kaam kare, failover successful hai
+
+PROBLEM 9: "OutOfMemoryError"
+------------------------------
+SYMPTOMS:
+  java.lang.OutOfMemoryError: Java heap space
+
+SOLUTION:
+  Step 1: Heap size badao
+    java -Xmx512m -jar target/db-cluster-1.0-SNAPSHOT.jar
+    
+    -Xmx512m = Maximum 512 MB heap
+    -Xmx1g = Maximum 1 GB heap
+  
+  Step 2: Bahut zyada data write mat karo
+    H2 in-memory hai, RAM mein store hota hai
+  
+  Step 3: Periodically data clean karo
+    Purane records delete karo
+
+PROBLEM 10: "Slow performance"
+-------------------------------
+SYMPTOMS:
+  Dashboard slow load ho raha hai
+  API calls time le rahi hain
+
+SOLUTION:
+  Step 1: System resources check karo
+    CPU aur RAM usage dekho
+  
+  Step 2: Bahut saare records hain check karo
+    Agar 10000+ records hain, slow ho sakta hai
+  
+  Step 3: Browser cache clear karo
+    Ctrl+Shift+Delete
+  
+  Step 4: Console logs check karo
+    Koi warning ya error?
+  
+  Step 5: Agar production use ke liye hai:
+    - Persistent database use karo (H2 file-based)
+    - Indexing add karo
+    - Connection pooling optimize karo
+
+GENERAL DEBUGGING TIPS
+-----------------------
+
+1. CONSOLE LOGS HAMESHA PADHO
+   Sabse important information console mein hoti hai
+   Errors, warnings, info messages - sab useful hain
+
+2. EVENT LOG USE KARO
+   Dashboard pe event log real-time updates dikhata hai
+   Har operation track kar sakte ho
+
+3. H2 CONSOLE USE KARO
+   Direct database access se debugging easy hoti hai
+   SQL queries run karke data verify karo
+
+4. BROWSER CONSOLE CHECK KARO (F12)
+   Frontend errors yahan dikhte hain
+   Network tab mein API calls dekh sakte ho
+
+5. STEP BY STEP DEBUG KARO
+   Ek baar mein sab kuch mat karo
+   Ek feature test karo, phir next
+
+6. CLEAN BUILD KARO
+   Agar kuch weird ho raha hai:
+     mvn clean package
+   Fresh build kabhi kabhi problems solve kar deta hai
+
+7. RESTART KARO
+   "Have you tried turning it off and on again?"
+   Seriously, ye kaam karta hai!
+
+COMMON MISTAKES TO AVOID
+-------------------------
+
+❌ MISTAKE 1: Wrong JDBC URL format
+   Correct: jdbc:h2:tcp://localhost:9101/mem:n01-p
+   Wrong: jdbc:h2:mem:n01-p
+
+❌ MISTAKE 2: Forgetting to start server
+   Dashboard open karne se pehle server start karo!
+
+❌ MISTAKE 3: Using wrong port numbers
+   Dashboard: 8080
+   H2 TCP: 9101, 9102, 9103
+   H2 Console: 8081, 8082, 8083
+
+❌ MISTAKE 4: Not checking if Java/Maven installed
+   Pehle verify karo: java -version, mvn -version
+
+❌ MISTAKE 5: Killing all nodes
+   Kam se kam ek node alive hona chahiye!
+
+❌ MISTAKE 6: Not reading error messages
+   Error messages carefully padho - solution wahan hota hai
+
+❌ MISTAKE 7: Expecting instant replication
+   Replication async hai, thoda time lagta hai (milliseconds)
+
+❌ MISTAKE 8: Forgetting to refresh dashboard
+   Manual refresh button use karo ya wait karo (auto-refresh 5s)
+

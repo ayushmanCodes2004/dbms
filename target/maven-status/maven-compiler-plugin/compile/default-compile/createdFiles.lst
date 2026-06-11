@@ -1,0 +1,7 @@
+com\cluster\db\DatabaseManager.class
+com\cluster\loadbalancer\LoadBalancer.class
+com\cluster\server\ClusterApp.class
+com\cluster\handler\StaticHandler.class
+com\cluster\model\EventLog.class
+com\cluster\handler\ApiHandler.class
+com\cluster\model\DbNode.class
